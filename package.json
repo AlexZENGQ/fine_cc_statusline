@@ -10,6 +10,8 @@
   "files": [
     "statusline.js",
     "install.js",
+    "scripts/statusline.mjs",
+    "scripts/_lib.mjs",
     "README.md",
     "LICENSE"
   ],

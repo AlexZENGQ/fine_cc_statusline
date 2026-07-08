@@ -49,18 +49,30 @@ node install.js
 
 ### ⚙️ How it works
 
-The script auto-writes this into your `~/.claude/settings.json`:
+Running `install.js` does two things:
+
+1. **Copies a small runtime wrapper** into `~/.claude/scripts/cc-statusline/` (a single stable location). Your actual project folder is never referenced again.
+2. **Writes `~/.claude/settings.json`** with:
 
 ```json
 {
   "statusLine": {
     "type": "command",
-    "command": "node /path/to/statusline.js"
+    "command": "node /home/you/.claude/scripts/cc-statusline/statusline.mjs"
   }
 }
 ```
 
-Restart Claude Code or open a new terminal. Done.
+On every render, the wrapper receives `cwd` from Claude Code's stdin JSON, then **auto-discovers this project** (by matching `package.json` name + git `repository.url`) and runs `statusline.js` from wherever the project currently lives.
+
+**Consequences:**
+
+- ✅ **Cross-user / cross-path out of the box.** Anyone who clones this project into any directory and runs `node install.js` gets a working statusline.
+- ✅ **Rename or move the project freely.** If you rename a directory or move the repo, the next Claude Code session finds the new location automatically — no reinstall needed.
+- ⚠ **Changing `package.json#name` or `#repository` "rebrands" it.** The wrapper uses those fields as a fingerprint. Change them and it will treat the fork as a different project; rerun `install.js` in it to register a new wrapper.
+- ⚠ **Deleting the project** obviously ends auto-start, as expected.
+
+Restart Claude Code or open a new terminal after install.
 
 ### 🔧 Model name resolution
 
@@ -138,18 +150,30 @@ node install.js
 
 ### ⚙️ 工作方式
 
-脚本会自动把配置写入 `~/.claude/settings.json`：
+运行 `install.js` 会做两件事：
+
+1. **把一个小运行时 wrapper 拷贝到 `~/.claude/scripts/cc-statusline/`**（一个稳定的固定路径）。此后你的项目文件夹本身不再被引用。
+2. **写入 `~/.claude/settings.json`**：
 
 ```json
 {
   "statusLine": {
     "type": "command",
-    "command": "node /path/to/statusline.js"
+    "command": "node /home/you/.claude/scripts/cc-statusline/statusline.mjs"
   }
 }
 ```
 
-重启 Claude Code 或开个新终端，完成。
+每次状态栏渲染时，wrapper 从 Claude Code 的 stdin JSON 里拿到 `cwd`，然后**自动发现本项目**（通过匹配 `package.json` 的 `name` + git `repository.url`），再从项目当前实际位置运行 `statusline.js`。
+
+**这意味着：**
+
+- ✅ **跨人、跨路径开箱即用。** 无论谁把项目 clone 到哪个目录，都只需 `node install.js`。
+- ✅ **项目改名、搬家无需重装。** 下次 Claude Code 会话就能自动发现新位置。
+- ⚠ **改动 `package.json#name` 或 `#repository` 等于"换指纹"。** 改动后被 wrapper 视为不同项目；在新 fork 里再跑一次 `install.js` 即可注册新的 wrapper。
+- ⚠ **删除项目** 当然就停了，符合预期。
+
+安装后重启 Claude Code 或打开新终端即可。
 
 ### 🔧 模型名解析
 
